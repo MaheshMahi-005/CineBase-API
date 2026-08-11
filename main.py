@@ -80,9 +80,5 @@ def delete_actor(id:int,db:Session = Depends(get_db)):
         return f"{id} was Deleted"
     else:
         return "Actor Not Found"
-    
-@app.get("/actors/")
-def get_actor(limit:int = 10,db:Session = Depends(get_db)):
-    actor = db.query(database_model.Actor).limit(limit).all()
-    return actor
+
     
