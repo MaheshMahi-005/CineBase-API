@@ -2,7 +2,8 @@ from fastapi import FastAPI,Depends,HTTPException,status,Query
 from sqlalchemy.orm import Session
 from database import get_db
 from datetime import datetime
-from schemas import ActorCreate,ActorResponse 
+from typing import Optional
+from schemas import ActorCreate,ActorResponse,FilmCreate,FilmResponse,CategoryCreate,CategoryResponse
 import models
 
 app =FastAPI()
@@ -13,6 +14,19 @@ def get_actors(db:Session = Depends(get_db)):
     db_actors = db.query(models.Actor).all()
     return db_actors  
 
+#getting an actors by name either first_name or last_name
+@app.get("/actors/search",response_model=list[ActorResponse])
+def get_actor_by_name(first_name:str | None = None,
+                            last_name:str | None =None,
+                            db:Session = Depends(get_db)
+                     ):
+    query = db.query(models.Actor)
+    if first_name:
+        query = query.filter(models.Actor.first_name.ilike(f'%{first_name}%'))
+    if last_name:
+        query = query.filter(models.Actor.last_name.ilike(f'%{last_name}%'))
+    return query.all()
+
 #getting an actor by id
 @app.get("/actors/{id}",response_model=ActorResponse)
 def get_actors_id(id:int,db:Session = Depends(get_db)):
@@ -20,24 +34,6 @@ def get_actors_id(id:int,db:Session = Depends(get_db)):
     if not db_actor:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'actor_id:{id} not found')
     return db_actor
-
-
-#getting an actors by first-name
-@app.get("/actors/first_name/{name}",response_model=list[ActorResponse])
-def get_actor_by_first_name(name : str,db:Session = Depends(get_db)):
-    db_actor = db.query(models.Actor).filter(models.Actor.first_name == name).all()
-    if not db_actor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'first_name:{name} not found')
-    return db_actor
-    
-#printing all the actors with last-name
-@app.get("/actors/last_name/{name}",response_model=list[ActorResponse])
-def get_actor_by_last_name(name:str, db: Session = Depends(get_db)):
-    actor = db.query(models.Actor).filter(models.Actor.last_name == name).all()
-    if not actor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'last_name-{name} not found')
-    return actor
-
 
 #adding the actor
 @app.post("/actors",response_model=ActorResponse)
