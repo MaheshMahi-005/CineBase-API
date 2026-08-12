@@ -14,7 +14,7 @@ def get_actors(db:Session = Depends(get_db)):
     db_actors = db.query(models.Actor).all()
     return db_actors  
 
-#getting an actors by name either first_name or last_name
+#getting an actors by name,either first_name or last_name
 @app.get("/actors/search",response_model=list[ActorResponse])
 def get_actor_by_name(first_name:str | None = None,
                             last_name:str | None =None,
@@ -67,3 +67,23 @@ def delete_actor(id:int,db:Session = Depends(get_db)):
     db.delete(db_actor)
     db.commit()
     return f"{id} was Deleted"
+
+#getting films
+@app.get("/films",response_model=list[FilmResponse])
+def get_all_films(db:Session = Depends(get_db)):
+    db_films = db.query(models.Film).all()
+    return db_films
+
+@app.get("/films/search",response_model=list[FilmResponse])
+def search_film( title:str |None=None,db:Session=Depends(get_db)):
+    query=db.query(models.Film)
+    if title:
+        query = query.filter(models.Film.title.ilike(f'%{title}%'))
+    return query.all()
+
+@app.get('/film/{id}',response_model=FilmResponse)
+def get_film_by_id(id:int,db:Session = Depends(get_db)):
+    db_film= db.query(models.Film).filter(models.Film.film_id == id).first()
+    if not db_film:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,details=f'{id} not found')
+    return db_film
