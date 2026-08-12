@@ -8,6 +8,4 @@
 
 --> open the url and you see the data in a Json format.<br/>
 
---> We can Test this by using Swagger UI, at the end of the URL add '\docs' to open the Swagger UI .<br/>
-
-<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/1252f24d-a355-43ad-9fb4-6812f37c9833" />
+--> We can Test this by using Swagger UI. to switch to swagger just at the end of the URL add '\docs' to open it.<br/>
