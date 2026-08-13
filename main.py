@@ -8,6 +8,10 @@ import models
 
 app =FastAPI()
 
+@app.get('/')
+def default_page():
+    return "Welcome to CineBase API"
+
 #reading the data from the database
 @app.get("/actors",response_model=list[ActorResponse])
 def get_actors(db:Session = Depends(get_db)):
@@ -81,9 +85,41 @@ def search_film( title:str |None=None,db:Session=Depends(get_db)):
         query = query.filter(models.Film.title.ilike(f'%{title}%'))
     return query.all()
 
-@app.get('/film/{id}',response_model=FilmResponse)
+@app.get('/films/{id}',response_model=FilmResponse)
 def get_film_by_id(id:int,db:Session = Depends(get_db)):
     db_film= db.query(models.Film).filter(models.Film.film_id == id).first()
     if not db_film:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,details=f'{id} not found')
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'{id} not found')
     return db_film
+
+@app.post('/films',status_code=status.HTTP_201_CREATED,response_model=FilmResponse)
+def add_film(film:FilmCreate,db:Session = Depends(get_db)):
+    new_film= models.Film(**film.model_dump(),last_update=datetime.now())
+    db.add(new_film)
+    db.commit()
+    db.refresh(new_film)
+    return new_film
+
+@app.put('/films/{id}',response_model=FilmResponse)
+def update_film(id:int,film:FilmCreate,db:Session=Depends(get_db)):
+    db_film = db.query(models.Film).filter(models.Film.film_id == id).first()
+    if not db_film:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"{id} not found")
+    db_film.title = film.title
+    db_film.description=film.description
+    db_film.release_year=film.release_year
+    db_film.length=film.length
+    db_film.rating=film.rating
+    db_film.last_update = datetime.now()
+    db.commit()
+    db.refresh(db_film)
+    return db_film
+
+@app.delete('/films/{id}')
+def delete_film_by_id(id:int,db:Session = Depends(get_db)):
+    db_film = db.query(models.Film).filter(models.Film.film_id == id).first()
+    if not db_film:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'{id} not found to delete')
+    db.delete(db_film)
+    db.commit()
+    return f'{id} deleted successfully'
