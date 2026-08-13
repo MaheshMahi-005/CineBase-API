@@ -16,15 +16,13 @@ class FilmCreate(BaseModel):
     title:str
     description:str
     release_year:int
-    rental_rate:float
     length:int
-    rating:str
+    rating:Optional[str] = "New_Film"
 class FilmResponse(BaseModel):
     film_id:int
     title:str
     description:str
     release_year:int
-    rental_rate:float
     length:int
     rating:str
     last_update:datetime
