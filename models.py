@@ -21,7 +21,6 @@ class Film(Base):
     title = Column(String(128))
     description = Column(Text)
     release_year =Column(Integer)
-    rental_rate=Column(Numeric(4,2))
     length =Column(Integer)
     rating =Column(String(10))
     last_update= Column(DateTime)
