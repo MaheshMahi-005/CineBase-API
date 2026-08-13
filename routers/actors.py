@@ -1,0 +1,70 @@
+from fastapi import APIRouter,Depends,HTTPException,status,Query
+from sqlalchemy.orm import Session
+from database import get_db
+from datetime import datetime
+from schemas import ActorCreate,ActorResponse
+import models
+
+
+router = APIRouter(prefix='/actors',tags=['actors'])
+
+
+#reading the data from the database
+@router.get("/",response_model=list[ActorResponse])
+def get_actors(db:Session = Depends(get_db)):
+    db_actors = db.query(models.Actor).all()
+    return db_actors  
+
+#getting an actors by name,either first_name or last_name
+@router.get("/search",response_model=list[ActorResponse])
+def get_actor_by_name(first_name:str | None = None,
+                            last_name:str | None =None,
+                            db:Session = Depends(get_db)
+                     ):
+    query = db.query(models.Actor)
+    if first_name:
+        query = query.filter(models.Actor.first_name.ilike(f'%{first_name}%'))
+    if last_name:
+        query = query.filter(models.Actor.last_name.ilike(f'%{last_name}%'))
+    return query.all()
+
+#getting an actor by id
+@router.get("/{id}",response_model=ActorResponse)
+def get_actors_id(id:int,db:Session = Depends(get_db)):
+    db_actor = db.query(models.Actor).filter(models.Actor.actor_id == id).first()
+    if not db_actor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'actor_id:{id} not found')
+    return db_actor
+
+#adding the actor
+@router.post("/",response_model=ActorResponse)
+def create_actor(actor:ActorCreate,db:Session = Depends(get_db)):
+    new_actor = models.Actor(**actor.model_dump(),last_update=datetime.now())
+    db.add(new_actor)
+    db.commit()
+    db.refresh(new_actor)
+    return new_actor
+
+
+#updating the actor with id
+@router.put("/{id}",response_model=ActorResponse)
+def update_actor(id:int,actor:ActorCreate,db:Session = Depends(get_db)):
+    db_actor = db.query(models.Actor).filter(models.Actor.actor_id == id).first()
+    if not db_actor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'{id} not found')
+    db_actor.first_name = actor.first_name
+    db_actor.last_name = actor.last_name
+    db_actor.last_update = datetime.now()
+    db.commit()
+    db.refresh(db_actor)
+    return db_actor
+
+#deleting the actor by id
+@router.delete("/{id}")
+def delete_actor(id:int,db:Session = Depends(get_db)):
+    db_actor = db.query(models.Actor).filter(models.Actor.actor_id == id).first()
+    if not db_actor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'{id} not found')
+    db.delete(db_actor)
+    db.commit()
+    return f"{id} was Deleted"
