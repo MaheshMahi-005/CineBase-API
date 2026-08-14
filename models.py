@@ -1,5 +1,5 @@
-from sqlalchemy.orm import declarative_base
-from sqlalchemy import Column,Integer,String,DateTime,Text,Numeric,ForeignKey
+from sqlalchemy.orm import declarative_base,relationship
+from sqlalchemy import Column,Integer,String,DateTime,Text,ForeignKey
 
 Base = declarative_base()
 
@@ -25,12 +25,16 @@ class Film(Base):
     rating =Column(String(10))
     last_update= Column(DateTime)
 
+    categories = relationship('Category',secondary="film_category",back_populates="films")
+
 class Category(Base):
     __tablename__ ='category'
 
     category_id = Column(Integer,primary_key=True,index=True)
     name=Column(String(150))
     last_update = Column(DateTime)
+
+    films = relationship("Film",secondary="film_category",back_populates="categories")
 
 class Film_category(Base):
     __tablename__ = 'film_category'

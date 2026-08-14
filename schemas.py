@@ -35,3 +35,8 @@ class CategoryResponse(BaseModel):
     name:str
     last_update:datetime
     model_config={"from_attributes":True}
+
+class FilmWithCategory(BaseModel):
+    film:FilmResponse
+    category:CategoryResponse
+    model_config={"from_attributes":True}
