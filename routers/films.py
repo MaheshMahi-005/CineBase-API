@@ -2,7 +2,7 @@ from fastapi import APIRouter,Depends,HTTPException,status
 from sqlalchemy.orm import Session
 from database import get_db
 from datetime import datetime
-from schemas import FilmCreate,FilmResponse
+from schemas import FilmCreate,FilmResponse,FilmWithCategory
 import models
 
 
@@ -22,6 +22,15 @@ def search_film( title:str |None=None,db:Session=Depends(get_db)):
     if title:
         query = query.filter(models.Film.title.ilike(f'%{title}%'))
     return query.all()
+
+@router.get('/film_categories',response_model=list[FilmWithCategory])
+def get_film_categories(db:Session=Depends(get_db)):
+    films = db.query(models.Film).all()
+    film_categories = []
+    for film in films:
+        for category in film.categories:
+            film_categories.append(FilmWithCategory(film=film,category=category))
+    return film_categories
 
 @router.get('/{id}',response_model=FilmResponse)
 def get_film_by_id(id:int,db:Session = Depends(get_db)):
@@ -61,3 +70,5 @@ def delete_film_by_id(id:int,db:Session = Depends(get_db)):
     db.delete(db_film)
     db.commit()
     return f'{id} deleted successfully'
+
+
