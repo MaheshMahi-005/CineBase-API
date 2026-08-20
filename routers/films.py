@@ -2,7 +2,7 @@ from fastapi import APIRouter,Depends,HTTPException,status
 from sqlalchemy.orm import Session
 from database import get_db
 from datetime import datetime
-from schemas import FilmCreate,FilmResponse,FilmWithCategory
+from schemas import FilmCreate,FilmResponse,FilmWithCategory,CategoryResponse
 import models
 
 
@@ -31,6 +31,13 @@ def get_film_categories(db:Session=Depends(get_db)):
         for category in film.categories:
             film_categories.append(FilmWithCategory(film=film,category=category))
     return film_categories
+
+@router.get('/{id}/categories',response_model=list[CategoryResponse])
+def get_film_categories_by_id(id:int,db:Session=Depends(get_db)):
+    db_film_category=db.query(models.Film).filter(models.Film.film_id == id).first()
+    if not db_film_category:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'id:{id} not found')
+    return db_film_category.categories
 
 @router.get('/{id}',response_model=FilmResponse)
 def get_film_by_id(id:int,db:Session = Depends(get_db)):
@@ -70,5 +77,3 @@ def delete_film_by_id(id:int,db:Session = Depends(get_db)):
     db.delete(db_film)
     db.commit()
     return f'{id} deleted successfully'
-
-
