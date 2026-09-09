@@ -2,7 +2,7 @@ from fastapi import APIRouter,Depends,HTTPException,status
 from sqlalchemy.orm import Session
 from database import get_db
 from datetime import datetime
-from schemas import CategoryCreate,CategoryResponse
+from schemas import CategoryCreate,CategoryResponse,FilmResponse
 import models
 
 router = APIRouter(prefix='/categories',tags=['categories'])
@@ -12,6 +12,13 @@ router = APIRouter(prefix='/categories',tags=['categories'])
 def get_all_categories(db:Session=Depends(get_db)):
     db_category = db.query(models.Category).all()
     return db_category
+
+@router.get('/{id}/films',response_model=list[FilmResponse])
+def get_category_by_film(id:int,db:Session=Depends(get_db)):
+    db_category = db.query(models.Category).filter(models.Category.category_id == id).first()
+    if not db_category:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'category_id:{id} not found')
+    return db_category.films
 
 @router.get('/{id}',response_model=CategoryResponse)
 def get_category_by_id(id:int,db:Session=Depends(get_db)):
