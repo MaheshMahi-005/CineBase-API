@@ -17,10 +17,12 @@ def get_all_films(db:Session = Depends(get_db)):
     return db_films
 
 @router.get("/search",response_model=list[FilmResponse])
-def search_film( title:str |None=None,db:Session=Depends(get_db)):
+def search_film( title:str | None=None,category:str | None=None,db:Session=Depends(get_db)):
     query=db.query(models.Film)
     if title:
         query = query.filter(models.Film.title.ilike(f'%{title}%'))
+    if category:
+        query = query.join(models.Film.categories).filter(models.Category.name.ilike(f'%{category}%'))
     return query.all()
 
 @router.get('/film_categories',response_model=list[FilmWithCategory])
