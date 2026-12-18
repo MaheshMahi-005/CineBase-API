@@ -30,9 +30,9 @@ def create_token(data:dict)->str:
     payload.update({"exp":expire})
     return jwt.encode(payload,secert_key,algorithm=[ALGORITHM])
 
-OAuth2PasswordBearer = OAuth2PasswordBearer(tokenUrl='auth/login')
+oauth2_schema = OAuth2PasswordBearer(tokenUrl='auth/login')
 
-def get_current_user(token:str = Depends(oauth_schema),db_session=Depends[get_db]):
+def get_current_user(token:str = Depends(oauth2_schema),db:Session=Depends(get_db)):
     credentials_exceptions = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid or Token Expired",headers={'WWW-Authenticate':'Bearer'})
     try:
         payload = jwt.decode(token,secert_key,algorithms=[ALGORITHM])
