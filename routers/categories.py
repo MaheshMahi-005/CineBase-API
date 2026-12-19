@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from datetime import datetime
 from schemas import CategoryCreate,CategoryResponse,FilmResponse
+from auth import get_current_admin
 import models
 
 router = APIRouter(prefix='/categories',tags=['categories'])
@@ -28,7 +29,7 @@ def get_category_by_id(id:int,db:Session=Depends(get_db)):
     return db_category
 
 @router.post('/',response_model=CategoryResponse)
-def create_category(category:CategoryCreate,db:Session = Depends(get_db)):
+def create_category(category:CategoryCreate,db:Session = Depends(get_db),current_user:models.User = Depends(get_current_admin)):
     new_category = models.Category(**category.model_dump(),last_update = datetime.now())
     db.add(new_category)
     db.commit()
@@ -36,7 +37,7 @@ def create_category(category:CategoryCreate,db:Session = Depends(get_db)):
     return new_category
 
 @router.put('/{id}',response_model=CategoryResponse)
-def update_category_by_id(id:int,category:CategoryCreate,db:Session=Depends(get_db)):
+def update_category_by_id(id:int,category:CategoryCreate,db:Session=Depends(get_db),current_user:models.User=Depends(get_current_admin)):
     db_category = db.query(models.Category).filter(models.Category.category_id == id).first()
     if not db_category:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'category_id:{id} not found')
@@ -47,7 +48,7 @@ def update_category_by_id(id:int,category:CategoryCreate,db:Session=Depends(get_
     return db_category
 
 @router.delete('/{id}')
-def delete_category_by_id(id:int,db:Session=Depends(get_db)):
+def delete_category_by_id(id:int,db:Session=Depends(get_db),current_user:models.User = Depends(get_current_admin)):
     db_category = db.query(models.Category).filter(models.Category.category_id==id).first()
     if not db_category:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f'category_id:{id} not found')
