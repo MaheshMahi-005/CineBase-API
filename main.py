@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine
+import models
 from routers import actors,categories,films
 
 
 app =FastAPI()
+models.Base.metadata.create_all(bind=engine)
 
 
 origins =["http://localhost:5173/"]
