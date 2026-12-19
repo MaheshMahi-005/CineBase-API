@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine
 import models
-from routers import actors,categories,films
+from routers import auth_routes,actors,categories,films
 
 
 app =FastAPI()
@@ -18,7 +18,7 @@ app.add_middleware(
     allow_headers=['*']
 )
 
-
+app.include_router(auth_routes.router)
 app.include_router(actors.router)
 app.include_router(films.router)
 app.include_router(categories.router)
